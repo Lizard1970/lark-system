@@ -40,6 +40,13 @@
         <button onclick="loadList()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">查询</button>
         <button onclick="resetSearch()" class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">重置</button>
         <button onclick="openForm()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">新增用户</button>
+
+        <!-- Excel 相关：导出 / 模板 / 导入 -->
+        <button onclick="exportExcel()" class="bg-indigo-500 text-white px-4 py-2 rounded hover:bg-indigo-600">导出 Excel</button>
+        <button onclick="downloadTemplate()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">下载导入模板</button>
+        <button onclick="document.getElementById('importFile').click()" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">导入 Excel</button>
+        <!-- 真正的文件选择框，隐藏起来，由上面的按钮触发 -->
+        <input type="file" id="importFile" accept=".xlsx,.xls" class="hidden" onchange="doImport()">
     </div>
 
     <table class="w-full border-collapse border border-gray-200">
@@ -353,6 +360,125 @@
     function logout() {
         localStorage.removeItem("token");
         location.href = "/login.html";
+    }
+
+    // ==================== Excel 导出 / 模板下载 / 导入 ====================
+
+    // 把 blob 存成本地文件（a 标签 + 临时 URL 的老套路）
+    function downloadBlob(blob, fileName) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // 带 token 请求并返回文件流；后端报错时会返回 JSON，这里统一处理
+    function fetchFile(url, fallbackName) {
+        const token = localStorage.getItem("token");
+        if (!token) {
+            location.href = "/login.html";
+            return;
+        }
+        fetch(url, { headers: { "Authorization": token } })
+            .then(async res => {
+                const ct = res.headers.get("content-type") || "";
+                // 出错时后端返回的是 JSON，不是 Excel
+                if (ct.includes("application/json")) {
+                    const err = await res.json();
+                    if (err.code === 401) {
+                        localStorage.removeItem("token");
+                        location.href = "/login.html";
+                        return;
+                    }
+                    alert(err.msg || "操作失败");
+                    return;
+                }
+                const blob = await res.blob();
+
+                // 从响应头取文件名（同源请求可以读到 Content-Disposition）
+                let fileName = fallbackName;
+                const cd = res.headers.get("content-disposition") || "";
+                const m = cd.match(/filename\*=utf-8''([^;]+)/i);
+                if (m) {
+                    try { fileName = decodeURIComponent(m[1]); } catch (e) {}
+                }
+                downloadBlob(blob, fileName);
+            })
+            .catch(err => {
+                console.error(err);
+                alert("下载失败：网络异常");
+            });
+    }
+
+    // 导出：带上当前的筛选条件，导出的就是筛出来的数据
+    function exportExcel() {
+        const params = new URLSearchParams();
+        const username = document.getElementById("searchName").value.trim();
+        const userType = document.getElementById("searchType").value;
+        if (username) params.append("username", username);
+        if (userType) params.append("userType", userType);
+        const qs = params.toString();
+        fetchFile(`/user/export${qs ? "?" + qs : ""}`, "用户数据.xlsx");
+    }
+
+    // 下载导入模板（只有表头）
+    function downloadTemplate() {
+        fetchFile("/user/import-template", "用户导入模板.xlsx");
+    }
+
+    // 上传导入：选中文件后自动触发
+    function doImport() {
+        const input = document.getElementById("importFile");
+        const file = input.files[0];
+        if (!file) return;
+
+        const token = localStorage.getItem("token");
+        if (!token) {
+            location.href = "/login.html";
+            return;
+        }
+
+        // FormData 字段名必须是 file，和后端 @RequestParam("file") 对应
+        const fd = new FormData();
+        fd.append("file", file);
+
+        fetch("/user/import", {
+            method: "POST",
+            headers: { "Authorization": token }, // 千万别手动设 Content-Type，浏览器要自己加 boundary
+            body: fd
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (res.code === 401) {
+                    localStorage.removeItem("token");
+                    location.href = "/login.html";
+                    return;
+                }
+                if (res.code !== 200) {
+                    alert(res.msg || "导入失败");
+                    return;
+                }
+                const d = res.data;
+                let msg = `总行数：${d["总行数"]}\n成功：${d["成功条数"]}\n失败：${d["失败条数"]}`;
+                const errs = d["错误明细"];
+                if (errs && errs.length) {
+                    msg += "\n\n失败明细（最多显示 10 条）：\n" + errs.slice(0, 10).join("\n");
+                    if (errs.length > 10) msg += `\n……还有 ${errs.length - 10} 条`;
+                }
+                alert(msg);
+                loadList(); // 导入成功后刷新列表
+            })
+            .catch(err => {
+                console.error(err);
+                alert("导入失败：网络异常");
+            })
+            .finally(() => {
+                input.value = ""; // 清空，否则选同一个文件不会再触发 onchange
+            });
     }
 
     //页面初始化加载

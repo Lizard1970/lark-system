@@ -1,25 +1,44 @@
 package com.example.demo.controller;
 
+import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.demo.dto.UserExportDTO;
+import com.example.demo.dto.UserImportDTO;
 import com.example.demo.entity.Result;
 import com.example.demo.entity.User;
+import com.example.demo.service.UserExcelService;
 import com.example.demo.service.UserService;
 import com.example.demo.util.JwtUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
 
 
+@Slf4j
 @CrossOrigin(origins = "*")
 @RestController
 //@RequestMapping("/demo")
 public class Controller {
     @Resource
     private UserService userService;
+    @Resource
+    private UserExcelService userExcelService;
     @Autowired
     private JwtUtil jwtUtil;
     @Autowired PasswordEncoder passwordEncoder;
@@ -126,6 +145,115 @@ public class Controller {
         }
         String token = jwtUtil.createToken(dbUser.getId());
         return Result.success(token);
+    }
+
+    // ==================== Excel 导出 ====================
+
+    /**
+     * 导出用户数据为 xlsx
+     * 请求：GET /user/export?username=张&userType=1（两个参数都可省略，省略就是导出全部）
+     * <p>
+     * 注意：这个方法返回 void，因为文件是直接写进 response 输出流的，不能再用 Result 包一层。
+     * 而且它也会被 AuthInterceptor 拦截，前端调用时必须带 Authorization 头。
+     */
+    @GetMapping("/user/export")
+    public void exportUser(
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) Integer userType,
+            HttpServletResponse response) {
+        try {
+            // 1) 查数据，转成 Excel 行模型
+            List<UserExportDTO> list = userExcelService.listForExport(username, userType);
+
+            // 2) 文件名带时间戳，避免重复下载互相覆盖
+            String fileName = "用户数据_"
+                    + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                    + ".xlsx";
+            prepareExcelResponse(response, fileName);
+
+            // 3) 写文件：第一个参数输出流，第二个参数"每行长什么样"的类
+            EasyExcel.write(response.getOutputStream(), UserExportDTO.class)
+                    .sheet("用户数据")   // Excel 底部 sheet 标签名
+                    .doWrite(list);      // 数据行
+        } catch (Exception e) {
+            // 导出失败时前端可能已经收到文件流，所以要把响应重置成 JSON 报错
+            log.error("导出用户失败", e);
+            writeErrorJson(response, "导出失败：" + e.getMessage());
+        }
+    }
+
+    // ==================== 导入模板下载 ====================
+
+    /**
+     * 下载导入模板（只有表头，4 列：用户名 / 密码 / 年龄 / 用户类型）
+     * 请求：GET /user/import-template
+     */
+    @GetMapping("/user/import-template")
+    public void downloadImportTemplate(HttpServletResponse response) {
+        try {
+            prepareExcelResponse(response, "用户导入模板.xlsx");
+
+            // 数据传空集合 → 只生成表头，用户照着表头填
+            EasyExcel.write(response.getOutputStream(), UserImportDTO.class)
+                    .sheet("用户导入模板")
+                    .doWrite(List.of());
+        } catch (Exception e) {
+            log.error("下载导入模板失败", e);
+            writeErrorJson(response, "下载模板失败：" + e.getMessage());
+        }
+    }
+
+    // ==================== Excel 导入 ====================
+
+    /**
+     * 上传 xlsx 导入用户
+     * 请求：POST /user/import  form-data，字段名必须叫 file
+     * <p>
+     * 返回示例：{"code":200,"msg":"操作成功","data":{"总行数":3,"成功条数":2,"失败条数":1,"错误明细":["第3行：用户名 xxx 数据库里已存在"]}}
+     */
+    @PostMapping("/user/import")
+    public Result<Object> importUser(@RequestParam("file") MultipartFile file) {
+        // 1) 空文件直接拒绝
+        if (file == null || file.isEmpty()) {
+            return Result.fail("请选择要导入的 Excel 文件");
+        }
+        // 2) 后缀白名单，避免传个压缩包/图片进来
+        String originalName = file.getOriginalFilename();
+        String lower = originalName == null ? "" : originalName.toLowerCase();
+        if (!lower.endsWith(".xlsx") && !lower.endsWith(".xls")) {
+            return Result.fail("只支持 .xlsx / .xls 文件，当前：" + originalName);
+        }
+        try {
+            Map<String, Object> result = userExcelService.importUsers(file);
+            return Result.success(result);
+        } catch (Exception e) {
+            log.error("导入用户失败", e);
+            return Result.fail("导入失败：" + e.getMessage());
+        }
+    }
+
+    // ==================== 上面三个接口复用的小工具 ====================
+
+    /**
+     * 设置下载响应头
+     * 中文文件名必须 URL 编码，否则浏览器下载出来是乱码
+     */
+    private void prepareExcelResponse(HttpServletResponse response, String fileName) {
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        String encodedName = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");
+        response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + encodedName);
+    }
+
+    /** 导出中途出错：把响应重置成 JSON，避免前端收到半截损坏文件 */
+    private void writeErrorJson(HttpServletResponse response, String msg) {
+        try {
+            response.reset();
+            response.setContentType("application/json;charset=utf-8");
+            new ObjectMapper().writeValue(response.getWriter(), Result.fail(msg));
+        } catch (IOException ignored) {
+            // 响应已提交给客户端，改不了了
+        }
     }
 }
 
