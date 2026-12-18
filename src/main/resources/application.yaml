@@ -16,5 +16,5 @@ mybatis-plus:
 token:
   header: Authorization
   secret: ${TOKEN_SECRET}
-  expireTime: ${TOKEN_EXPIRE_TIMS:72}  #72为默认值，环境变量不存在就用72。
+  expireTime: ${TOKEN_EXPIRE_TIME:72}  #72为默认值，环境变量不存在就用72。
 
