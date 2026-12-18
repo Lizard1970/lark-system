@@ -15,6 +15,6 @@ mybatis-plus:
 
 token:
   header: Authorization
-  secret: ${TOKEN_SECRET}
+  secret: ${TOKEN_SECRET:dev-secret-please-change-to-32-bytes-minimum-xxxx}
   expireTime: ${TOKEN_EXPIRE_TIME:72}  #72为默认值，环境变量不存在就用72。
 
