@@ -10,4 +10,5 @@ metadata:
 data:
   DB_URL: jdbc:postgresql://192.168.130.2:5432/lark?useUnicode=true&characterEncoding=utf8
   DB_USERNAME: postgres
-  TOKEN_EXPRE_TIME: "72"
+  #token有效期(小时)，键名必须和application.yaml里的${TOKEN_EXPIRE_TIME}一致
+  TOKEN_EXPIRE_TIME: "72"

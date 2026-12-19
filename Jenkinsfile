@@ -42,25 +42,29 @@ pipeline {
         stage('部署K8s（ssh到master）') {
             steps {
                 sh """
-                    # 先把仓库里的deployment.yaml传到master
+                    # 先把k8s清单传到master
                     ssh root@192.168.139.20 "mkdir -p /root/lark"
-                    scp k8s/deployment.yml root@192.168.139.20:/root/lark/
-                    scp k8s/service.yml root@192.168.139.20:/root/lark/
-                    scp k8s/ingress.yml root@192.168.139.20:/root/lark/
-                    scp k8s/configmap.yml root@192.168.139.20:/root/lark/
-                    scp k8s/secret.yml root@192.168.139.20:/root/lark/
+                    scp k8s/namespace.yml   root@192.168.139.20:/root/lark/
+                    scp k8s/resourcequota.yml root@192.168.139.20:/root/lark/
+                    scp k8s/configmap.yml   root@192.168.139.20:/root/lark/
+                    scp k8s/secret.yml      root@192.168.139.20:/root/lark/
+                    scp k8s/service.yml     root@192.168.139.20:/root/lark/
+                    scp k8s/deployment.yml  root@192.168.139.20:/root/lark/
+                    scp k8s/ingress.yml     root@192.168.139.20:/root/lark/
 
-
-                    #替换镜像tag并部署
+                    # 替换镜像tag，按依赖顺序部署并等待就绪
                     ssh root@192.168.139.20 "
                         cd /root/lark &&
                         sed -i 's#image:.*#image: ${FULL_IMAGE}#' deployment.yml &&
-                        kubectl apply -f deployment.yml
-                        kubectl apply -f service.yml
-                        kubectl apply -f ingress.yml
-                        kubectl apply -f configmap.yml
-                        kubectl apply -f secret.yml
-
+                        kubectl apply -f namespace.yml &&
+                        kubectl apply -f resourcequota.yml &&
+                        kubectl -n lark-ns create secret docker-registry harbor-secret --docker-server=${HARBOR_ADDR} --docker-username=admin --docker-password=Harbor@12345 --dry-run=client -o yaml | kubectl apply -f - &&
+                        kubectl apply -f configmap.yml &&
+                        kubectl apply -f secret.yml &&
+                        kubectl apply -f service.yml &&
+                        kubectl apply -f deployment.yml &&
+                        kubectl apply -f ingress.yml &&
+                        kubectl -n lark-ns rollout status deploy/lark-tms --timeout=180s
                     "
                 """
             }

@@ -59,6 +59,27 @@ spec:
               memory: "1Gi"
               #CPU上限，超出会被CPU限流
               cpu: "500m"
+          #就绪探针：容器能正常响应HTTP后才被加入Service后端，避免启动期流量打空
+          readinessProbe:
+            httpGet:
+              #/login.html 在AuthInterceptor白名单内，无需token
+              path: /login.html
+              port: 8080
+            #启动后20秒开始探测
+            initialDelaySeconds: 20
+            #每10秒探测一次
+            periodSeconds: 10
+            #连续失败6次(约60秒)判定未就绪
+            failureThreshold: 6
+          #存活探针：进程假死时由kubelet重启容器
+          livenessProbe:
+            httpGet:
+              path: /login.html
+              port: 8080
+            #Spring Boot冷启动较慢，90秒后再开始探测
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            failureThreshold: 3
       #镜像拉取密钥(私有仓库harbor认证)
       imagePullSecrets:
         - name: harbor-secret
