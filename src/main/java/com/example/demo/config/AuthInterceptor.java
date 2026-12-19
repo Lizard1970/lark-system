@@ -32,6 +32,13 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (uri.contains("/user/login")|| uri.endsWith("login.html")||uri.endsWith("user.html")){
             return true;
         }
+
+        // 放行前端构建产物和静态资源，否则浏览器拿不到 js/css，页面直接白屏
+        if (uri.startsWith("/assets/") || uri.startsWith("/css/") || uri.startsWith("/js/")
+                || uri.startsWith("/img/") || uri.endsWith("favicon.ico") || uri.endsWith("favicon.svg")
+                || uri.startsWith("/logo-")) {
+            return true;
+        }
         String token = request.getHeader("Authorization");
         if (token == null || token.isEmpty()){
             //返回401

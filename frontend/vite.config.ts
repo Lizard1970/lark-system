@@ -1,0 +1,35 @@
+import { defineConfig } from 'vite'
+import { fileURLToPath, URL } from 'node:url'
+
+/**
+ * 构建产物直接落到 Spring Boot 的 static 目录，
+ * 这样镜像里只有一份 jar，K8s / Jenkins 都不用改。
+ *
+ * emptyOutDir 必须为 false：static 里还有用户自己的 login.html / ink.css，
+ * 默认 true 会把整个目录清空。
+ */
+export default defineConfig({
+  base: '/',
+  server: {
+    port: 5173,
+    proxy: {
+      // 本地开发时把接口转发到 8080 的后端
+      '/user': 'http://localhost:8080',
+    },
+  },
+  build: {
+    outDir: '../src/main/resources/static',
+    emptyOutDir: false,
+    rollupOptions: {
+      input: {
+        login: fileURLToPath(new URL('./login.html', import.meta.url)),
+        user: fileURLToPath(new URL('./user.html', import.meta.url)),
+      },
+      output: {
+        entryFileNames: 'assets/[name]-[hash].js',
+        chunkFileNames: 'assets/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
+})

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lark 工单管理系统</title>
+  <link rel="icon" href="/logo-128.png" type="image/png" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+</head>
+<body>
+<div class="layout">
+  <!-- ==================== 侧边栏 ==================== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img class="logo-mark" src="/logo-128.png" alt="Lark" width="24" height="24" />
+      <div>
+        <div class="brand-text">Lark 工单</div>
+        <div class="brand-sub">TMS · 运维管理台</div>
+      </div>
+    </div>
+
+    <div class="menu-search">
+      <input id="menuSearch" class="input" placeholder="搜索菜单" />
+    </div>
+
+    <nav class="menu" id="menu"></nav>
+  </aside>
+
+  <!-- ==================== 主区域 ==================== -->
+  <div class="main">
+    <header class="main-header">
+      <div class="page-path" id="pagePath">用户管理</div>
+      <div class="spacer"></div>
+      <input id="topSearch" class="search" placeholder="搜索用户名" />
+      <div class="user-area">
+        <span class="avatar" id="avatar">A</span>
+        <span id="userName">—</span>
+      </div>
+      <button class="btn btn-secondary" id="logoutBtn">退出</button>
+    </header>
+
+    <div class="tabs-bar" id="tabsBar"></div>
+
+    <div class="content">
+      <!-- ---------- 用户管理 ---------- -->
+      <section class="content-inner" id="panel-user">
+        <div class="filter-panel">
+          <div class="filter-item">
+            <label for="searchName">用户名</label>
+            <input id="searchName" class="input" placeholder="请输入用户名" />
+          </div>
+          <div class="filter-item">
+            <label for="searchType">用户类型</label>
+            <select id="searchType" class="select">
+              <option value="">全部类型</option>
+              <option value="0">管理员</option>
+              <option value="1">普通用户</option>
+              <option value="2">访客</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="sortSel">排序方式</label>
+            <select id="sortSel" class="select">
+              <option value="createTime:desc">创建时间 降序</option>
+              <option value="createTime:asc">创建时间 升序</option>
+              <option value="age:desc">年龄 降序</option>
+              <option value="age:asc">年龄 升序</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="pageSizeSel">每页条数</label>
+            <select id="pageSizeSel" class="select">
+              <option value="10" selected>10 条/页</option>
+              <option value="20">20 条/页</option>
+              <option value="50">50 条/页</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn btn-primary" id="queryBtn">
+            <svg class="btn-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="7" cy="7" r="4" />
+              <path d="M10 10l3 3" />
+            </svg>
+            搜索
+          </button>
+          <button class="btn btn-secondary" id="addBtn">+ 添加</button>
+          <button class="btn btn-secondary" id="editBtn" disabled>修改</button>
+          <button class="btn btn-secondary" id="delBtn" disabled>删除</button>
+          <span class="toolbar-sep"></span>
+          <button class="btn btn-secondary" id="importBtn">导入</button>
+          <button class="btn btn-secondary" id="tmplBtn">下载模板</button>
+          <button class="btn btn-secondary" id="exportBtn">导出</button>
+          <input type="file" id="importFile" accept=".xlsx,.xls" hidden />
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="checkAll" aria-label="全选" /></th>
+                  <th style="width: 64px">序号</th>
+                  <th style="width: 70px">ID</th>
+                  <th>用户名</th>
+                  <th style="width: 80px">年龄</th>
+                  <th style="width: 110px">用户类型</th>
+                  <th>创建时间</th>
+                  <th>更新时间</th>
+                  <th class="right" style="width: 96px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <div class="pager" id="pager"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 工单列表（占位） ---------- -->
+      <section class="content-inner" id="panel-ticket" hidden>
+        <div class="placeholder-panel">
+          <strong>工单列表开发中</strong>
+          <span>表结构和接口还没建，先把骨架占住</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 新增 / 编辑弹窗 ==================== -->
+<div class="mask" id="formMask">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3 id="formTitle">新增用户</h3>
+      <button class="close-btn" id="formClose">✕</button>
+    </div>
+    <div class="dialog-body">
+      <input type="hidden" id="editId" />
+      <div class="field">
+        <label for="formUsername">用户名</label>
+        <input id="formUsername" class="input" placeholder="例如 zhangsan" />
+      </div>
+      <div class="field">
+        <label for="formPwd">密码 <span class="hint" id="pwdHint" hidden>编辑时留空则不修改</span></label>
+        <input id="formPwd" type="password" class="input" placeholder="至少 6 位" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="formAge">年龄</label>
+          <input id="formAge" type="number" class="input" placeholder="1 – 150" />
+        </div>
+        <div class="field">
+          <label for="formUserType">用户类型</label>
+          <select id="formUserType" class="select">
+            <option value="0">管理员</option>
+            <option value="1" selected>普通用户</option>
+            <option value="2">访客</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-secondary" id="formCancel">取消</button>
+      <button class="btn btn-primary" id="formSubmit">提交</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 导入结果弹窗 ==================== -->
+<div class="mask" id="resultMask">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3>导入结果</h3>
+      <button class="close-btn" id="resultClose">✕</button>
+    </div>
+    <div class="dialog-body" id="resultBody"></div>
+    <div class="dialog-foot">
+      <button class="btn btn-primary" id="resultOk">知道了</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/pages/user.ts"></script>
+</body>
+</html>

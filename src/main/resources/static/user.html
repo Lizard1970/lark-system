@@ -1,488 +1,188 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>用户管理</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lark 工单管理系统</title>
+  <link rel="icon" href="/logo-128.png" type="image/png" />
+  <script type="module" crossorigin src="/assets/user-lJMJ5yO2.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/ui-B1C2qXlb.js">
+  <link rel="stylesheet" crossorigin href="/assets/ui-8t00w5O4.css">
 </head>
-<body class="bg-gray-100 min-h-screen p-6">
-<div class="max-w-6xl mx-auto bg-white rounded-lg shadow p-6">
-    <div class="flex justify-between items-center mb-6">
-        <h2 class="text-xl font-bold">用户管理列表</h2>
-        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">退出登录</button>
+<body>
+<div class="layout">
+  <!-- ==================== 侧边栏 ==================== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img class="logo-mark" src="/logo-128.png" alt="Lark" width="24" height="24" />
+      <div>
+        <div class="brand-text">Lark 工单</div>
+        <div class="brand-sub">TMS · 运维管理台</div>
+      </div>
     </div>
 
-    <!--筛选区域-->
-    <div class="flex flex-wrap gap-3 items-center mb-6">
-        <input id="searchName" placeholder="输入用户名搜索" class="border rounded px-3 py-2 w-48">
-        <select id="searchType" class="border rounded px-3 py-2">
-            <option value="">全部类型</option>
-            <option value="1">管理员</option>
-            <option value="2">普通用户</option>
-        </select>
-        <select id="sortField" class="border rounded px-3 py-2">
-            <option value="">默认排序</option>
-            <option value="createTime">按创建时间</option>
-            <option value="age">按年龄</option>
-        </select>
-        <select id="sortOrder" class="border rounded px-3 py-2">
-            <option value="desc">降序</option>
-            <option value="asc">升序</option>
-        </select>
-        <select id="pageSizeSel" class="border rounded px-3 py-2">
-            <option value="5">每页5条</option>
-            <option value="10" selected>每页10条</option>
-            <option value="20">每页20条</option>
-            <option value="50">每页50条</option>
-        </select>
-
-        <button onclick="loadList()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">查询</button>
-        <button onclick="resetSearch()" class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">重置</button>
-        <button onclick="openForm()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">新增用户</button>
-
-        <!-- Excel 相关：导出 / 模板 / 导入 -->
-        <button onclick="exportExcel()" class="bg-indigo-500 text-white px-4 py-2 rounded hover:bg-indigo-600">导出 Excel</button>
-        <button onclick="downloadTemplate()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">下载导入模板</button>
-        <button onclick="document.getElementById('importFile').click()" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">导入 Excel</button>
-        <!-- 真正的文件选择框，隐藏起来，由上面的按钮触发 -->
-        <input type="file" id="importFile" accept=".xlsx,.xls" class="hidden" onchange="doImport()">
+    <div class="menu-search">
+      <input id="menuSearch" class="input" placeholder="搜索菜单" />
     </div>
 
-    <table class="w-full border-collapse border border-gray-200">
-        <thead>
-        <tr class="bg-gray-50">
-            <th class="border p-2">ID</th>
-            <th class="border p-2">用户名</th>
-            <th class="border p-2">年龄</th>
-            <th class="border p-2">用户类型</th>
-            <th class="border p-2">创建时间</th>
-            <th class="border p-2">更新时间</th>
-            <th class="border p-2">操作</th>
-        </tr>
-        </thead>
-        <tbody id="tableBody">
-        </tbody>
-    </table>
+    <nav class="menu" id="menu"></nav>
+  </aside>
 
-    <div id="pageBox" class="flex gap-2 mt-4 items-center">
-    </div>
-</div>
+  <!-- ==================== 主区域 ==================== -->
+  <div class="main">
+    <header class="main-header">
+      <div class="page-path" id="pagePath">用户管理</div>
+      <div class="spacer"></div>
+      <input id="topSearch" class="search" placeholder="搜索用户名" />
+      <div class="user-area">
+        <span class="avatar" id="avatar">A</span>
+        <span id="userName">—</span>
+      </div>
+      <button class="btn btn-secondary" id="logoutBtn">退出</button>
+    </header>
 
-<!--新增编辑弹窗-->
-<div id="formDialog" class="fixed inset-0 bg-black/50 hidden items-center justify-center">
-    <div class="bg-white p-6 rounded-lg w-96">
-        <h3 id="formTitle" class="text-lg font-bold mb-4">新增用户</h3>
-        <input type="hidden" id="editId">
-        <div class="mb-3">
-            <label>用户名</label>
-            <input id="formUsername" class="border w-full px-2 py-1 mt-1">
-        </div>
-        <div class="mb-3">
-            <label>密码（编辑不填则不修改）</label>
-            <input id="formPwd" type="password" class="border w-full px-2 py-1 mt-1">
-        </div>
-        <div class="mb-3">
-            <label>年龄</label>
-            <input id="formAge" class="border w-full px-2 py-1 mt-1">
-        </div>
-        <div class="mb-3">
-            <label>用户类型</label>
-            <select id="formUserType" class="border w-full px-2 py-1 mt-1">
-                <option value="0">管理员</option>
-                <option value="1">普通用户</option>
-                <option value="2">访客</option>
+    <div class="tabs-bar" id="tabsBar"></div>
+
+    <div class="content">
+      <!-- ---------- 用户管理 ---------- -->
+      <section class="content-inner" id="panel-user">
+        <div class="filter-panel">
+          <div class="filter-item">
+            <label for="searchName">用户名</label>
+            <input id="searchName" class="input" placeholder="请输入用户名" />
+          </div>
+          <div class="filter-item">
+            <label for="searchType">用户类型</label>
+            <select id="searchType" class="select">
+              <option value="">全部类型</option>
+              <option value="0">管理员</option>
+              <option value="1">普通用户</option>
+              <option value="2">访客</option>
             </select>
+          </div>
+          <div class="filter-item">
+            <label for="sortSel">排序方式</label>
+            <select id="sortSel" class="select">
+              <option value="createTime:desc">创建时间 降序</option>
+              <option value="createTime:asc">创建时间 升序</option>
+              <option value="age:desc">年龄 降序</option>
+              <option value="age:asc">年龄 升序</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="pageSizeSel">每页条数</label>
+            <select id="pageSizeSel" class="select">
+              <option value="10" selected>10 条/页</option>
+              <option value="20">20 条/页</option>
+              <option value="50">50 条/页</option>
+            </select>
+          </div>
         </div>
-        <div class="flex justify-end gap-3 mt-5">
-            <button onclick="closeForm()" class="border px-4 py-2 rounded">取消</button>
-            <button onclick="submitForm()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">提交</button>
+
+        <div class="toolbar">
+          <button class="btn btn-primary" id="queryBtn">
+            <svg class="btn-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="7" cy="7" r="4" />
+              <path d="M10 10l3 3" />
+            </svg>
+            搜索
+          </button>
+          <button class="btn btn-secondary" id="addBtn">+ 添加</button>
+          <button class="btn btn-secondary" id="editBtn" disabled>修改</button>
+          <button class="btn btn-secondary" id="delBtn" disabled>删除</button>
+          <span class="toolbar-sep"></span>
+          <button class="btn btn-secondary" id="importBtn">导入</button>
+          <button class="btn btn-secondary" id="tmplBtn">下载模板</button>
+          <button class="btn btn-secondary" id="exportBtn">导出</button>
+          <input type="file" id="importFile" accept=".xlsx,.xls" hidden />
         </div>
+
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="checkAll" aria-label="全选" /></th>
+                  <th style="width: 64px">序号</th>
+                  <th style="width: 70px">ID</th>
+                  <th>用户名</th>
+                  <th style="width: 80px">年龄</th>
+                  <th style="width: 110px">用户类型</th>
+                  <th>创建时间</th>
+                  <th>更新时间</th>
+                  <th class="right" style="width: 96px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <div class="pager" id="pager"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 工单列表（占位） ---------- -->
+      <section class="content-inner" id="panel-ticket" hidden>
+        <div class="placeholder-panel">
+          <strong>工单列表开发中</strong>
+          <span>表结构和接口还没建，先把骨架占住</span>
+        </div>
+      </section>
     </div>
+  </div>
 </div>
 
-<script>
-    let pageNum = 1;
-    let pageSize = 10;
+<!-- ==================== 新增 / 编辑弹窗 ==================== -->
+<div class="mask" id="formMask">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3 id="formTitle">新增用户</h3>
+      <button class="close-btn" id="formClose">✕</button>
+    </div>
+    <div class="dialog-body">
+      <input type="hidden" id="editId" />
+      <div class="field">
+        <label for="formUsername">用户名</label>
+        <input id="formUsername" class="input" placeholder="例如 zhangsan" />
+      </div>
+      <div class="field">
+        <label for="formPwd">密码 <span class="hint" id="pwdHint" hidden>编辑时留空则不修改</span></label>
+        <input id="formPwd" type="password" class="input" placeholder="至少 6 位" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="formAge">年龄</label>
+          <input id="formAge" type="number" class="input" placeholder="1 – 150" />
+        </div>
+        <div class="field">
+          <label for="formUserType">用户类型</label>
+          <select id="formUserType" class="select">
+            <option value="0">管理员</option>
+            <option value="1" selected>普通用户</option>
+            <option value="2">访客</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-secondary" id="formCancel">取消</button>
+      <button class="btn btn-primary" id="formSubmit">提交</button>
+    </div>
+  </div>
+</div>
 
-    //页面加载校验token
-    (function checkLogin(){
-        const token = localStorage.getItem("token");
-        if(!token){
-            location.href="/login.html";
-        }
-    })();
+<!-- ==================== 导入结果弹窗 ==================== -->
+<div class="mask" id="resultMask">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3>导入结果</h3>
+      <button class="close-btn" id="resultClose">✕</button>
+    </div>
+    <div class="dialog-body" id="resultBody"></div>
+    <div class="dialog-foot">
+      <button class="btn btn-primary" id="resultOk">知道了</button>
+    </div>
+  </div>
+</div>
 
-    function loadList() {
-        const token = localStorage.getItem("token");
-        if (!token) {
-            location.href = "/login.html";
-            return;
-        }
-        // 读取每页条数
-        const pageSize = Number(document.getElementById("pageSizeSel").value);
-        const sortField = document.getElementById("sortField").value;
-        const sortOrder = document.getElementById("sortOrder").value;
-        const username = document.getElementById("searchName").value.trim();
-        const userType = document.getElementById("searchType").value;
-
-        const params = new URLSearchParams();
-        params.append("pageNum", pageNum);
-        params.append("pageSize", pageSize);
-        if (username) params.append("username", username);
-        if (userType) params.append("userType", userType);
-        if (sortField) {
-            params.append("sortFile", sortField);
-            params.append("sortOrder", sortOrder);
-        }
-
-        fetch(`/user/page?${params.toString()}`, {
-            method: "GET",
-            headers: {
-                "Authorization": token
-            }
-        })
-            .then(res => res.json())
-            .then(res => {
-                if(res.code === 401){
-                    localStorage.removeItem("token");
-                    location.href="/login.html";
-                    return;
-                }
-                if (res.code !== 200) {
-                    alert(res.msg || "查询失败");
-                    return;
-                }
-                const pageData = res.data;
-                renderTable(pageData.records);
-                renderPagination(pageData.current, pageData.pages, pageData.total);
-            })
-            .catch(err => {
-                console.error(err);
-                alert("网络异常");
-            })
-    }
-
-
-    //渲染表格
-    function renderTable(list) {
-        const tbody = document.getElementById("tableBody");
-        tbody.innerHTML = "";
-        if (!list || list.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" class="text-center p-4">暂无数据</td></tr>`;
-            return;
-        }
-        list.forEach(item => {
-            const tr = document.createElement("tr");
-            tr.className = "hover:bg-gray-50";
-            tr.innerHTML = `
-      <td class="border p-2 text-center">${item.id}</td>
-      <td class="border p-2 text-center">${item.username}</td>
-      <td class="border p-2 text-center">${item.age}</td>
-      <td class="border p-2 text-center">${item.userType === 1 ? "管理员" : "普通用户"}</td>
-      <td class="border p-2 text-center">${item.createTime || "-"}</td>
-      <td class="border p-2 text-center">${item.updateTime || "-"}</td>
-      <td class="border p-2 text-center">
-        <button onclick="editItem(${item.id})" class="text-blue-500 mr-2">编辑</button>
-        <button onclick="delItem(${item.id})" class="text-red-500">删除</button>
-      </td>
-    `;
-            tbody.appendChild(tr);
-        })
-    }
-
-    //渲染分页
-    function renderPagination(current, pages, total) {
-        const box = document.getElementById("pageBox");
-        box.innerHTML = "";
-        if (pages <= 1) return;
-
-        if (current > 1) {
-            box.innerHTML += `<button onclick="changePage(${current - 1})" class="border px-3 py-1 rounded">上一页</button>`;
-        }
-        for (let i = 1; i <= pages; i++) {
-            if (i === current) {
-                box.innerHTML += `<span class="px-3 py-1 bg-blue-500 text-white rounded">${i}</span>`;
-            } else {
-                box.innerHTML += `<button onclick="changePage(${i})" class="border px-3 py-1 rounded">${i}</button>`;
-            }
-        }
-        if (current < pages) {
-            box.innerHTML += `<button onclick="changePage(${current + 1})" class="border px-3 py-1 rounded">下一页</button>`;
-        }
-        box.innerHTML += `<span class="ml-3 text-gray-600">共 ${total} 条</span>`;
-    }
-
-    function changePage(p) {
-        pageNum = p;
-        loadList();
-    }
-
-    //重置筛选
-    function resetSearch() {
-        document.getElementById("searchName").value = "";
-        document.getElementById("searchType").value = "";
-        document.getElementById("sortField").value = "";
-        document.getElementById("sortOrder").value = "desc";
-        pageNum = 1;
-        loadList();
-    }
-
-    //打开新增弹窗
-    function openForm() {
-        document.getElementById("formTitle").innerText = "新增用户";
-        document.getElementById("editId").value = "";
-        document.getElementById("formUsername").value = "";
-        document.getElementById("formPwd").value = "";
-        document.getElementById("formAge").value = "";
-        document.getElementById("formUserType").value = "1";
-        document.getElementById("formDialog").classList.remove("hidden");
-        document.getElementById("formDialog").classList.add("flex");
-    }
-
-    //编辑回显
-    function editItem(id) {
-        const token = localStorage.getItem("token");
-        fetch(`/user/${id}`, {
-            headers: { "Authorization": token }
-        })
-            .then(res => res.json())
-            .then(res => {
-                if(res.code ===401){
-                    localStorage.removeItem("token");
-                    location.href="/login.html";
-                    return;
-                }
-                if (res.code !== 200) {
-                    alert(res.msg);
-                    return;
-                }
-                const data = res.data;
-                document.getElementById("formTitle").innerText = "编辑用户";
-                document.getElementById("editId").value = data.id;
-                document.getElementById("formUsername").value = data.username;
-                document.getElementById("formPwd").value = "";
-                document.getElementById("formAge").value = data.age;
-                document.getElementById("formUserType").value = data.userType;
-                document.getElementById("formDialog").classList.remove("hidden");
-                document.getElementById("formDialog").classList.add("flex");
-            })
-    }
-
-    //关闭弹窗
-    function closeForm() {
-        document.getElementById("formDialog").classList.add("hidden");
-        document.getElementById("formDialog").classList.remove("flex");
-    }
-
-    //提交表单【重点路径：新增 /user/add，修改 /user/update】
-    function submitForm() {
-        const token = localStorage.getItem("token");
-        if(!token){
-            location.href="/login.html";
-            return;
-        }
-
-        const id = document.getElementById("editId").value;
-        const username = document.getElementById("formUsername").value.trim();
-        const pwd = document.getElementById("formPwd").value.trim();
-        const age = Number(document.getElementById("formAge").value);
-        const userType = Number(document.getElementById("formUserType").value);
-
-        if (!username) {
-            alert("用户名不能为空");
-            return;
-        }
-
-        let body = { username, age, userType };
-        if (pwd) body.password = pwd;
-
-        let url, method;
-        if (id) {
-            //修改
-            url = `/user/update`;
-            method = "PUT";
-            body.id = Number(id);
-        } else {
-            //新增
-            if (!pwd) {
-                alert("新增必须填写密码");
-                return;
-            }
-            url = `/user/add`;
-            method = "POST";
-        }
-
-        fetch(url, {
-            method,
-            headers: {
-                "Authorization": token,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(body)
-        })
-            .then(res => res.json())
-            .then(res => {
-                if(res.code ===401){
-                    localStorage.removeItem("token");
-                    location.href="/login.html";
-                    return;
-                }
-                alert(res.msg);
-                if (res.code === 200) {
-                    closeForm();
-                    loadList();
-                }
-            })
-    }
-
-    //删除 /user/del/{id}
-    function delItem(id) {
-        const token = localStorage.getItem("token");
-        if (!confirm("确定删除？")) return;
-        fetch(`/user/del/${id}`, {
-            method: "DELETE",
-            headers: { "Authorization": token }
-        })
-            .then(res => res.json())
-            .then(res => {
-                if(res.code ===401){
-                    localStorage.removeItem("token");
-                    location.href="/login.html";
-                    return;
-                }
-                alert(res.msg);
-                if (res.code === 200) loadList();
-            })
-    }
-
-    //退出登录
-    function logout() {
-        localStorage.removeItem("token");
-        location.href = "/login.html";
-    }
-
-    // ==================== Excel 导出 / 模板下载 / 导入 ====================
-
-    // 把 blob 存成本地文件（a 标签 + 临时 URL 的老套路）
-    function downloadBlob(blob, fileName) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    // 带 token 请求并返回文件流；后端报错时会返回 JSON，这里统一处理
-    function fetchFile(url, fallbackName) {
-        const token = localStorage.getItem("token");
-        if (!token) {
-            location.href = "/login.html";
-            return;
-        }
-        fetch(url, { headers: { "Authorization": token } })
-            .then(async res => {
-                const ct = res.headers.get("content-type") || "";
-                // 出错时后端返回的是 JSON，不是 Excel
-                if (ct.includes("application/json")) {
-                    const err = await res.json();
-                    if (err.code === 401) {
-                        localStorage.removeItem("token");
-                        location.href = "/login.html";
-                        return;
-                    }
-                    alert(err.msg || "操作失败");
-                    return;
-                }
-                const blob = await res.blob();
-
-                // 从响应头取文件名（同源请求可以读到 Content-Disposition）
-                let fileName = fallbackName;
-                const cd = res.headers.get("content-disposition") || "";
-                const m = cd.match(/filename\*=utf-8''([^;]+)/i);
-                if (m) {
-                    try { fileName = decodeURIComponent(m[1]); } catch (e) {}
-                }
-                downloadBlob(blob, fileName);
-            })
-            .catch(err => {
-                console.error(err);
-                alert("下载失败：网络异常");
-            });
-    }
-
-    // 导出：带上当前的筛选条件，导出的就是筛出来的数据
-    function exportExcel() {
-        const params = new URLSearchParams();
-        const username = document.getElementById("searchName").value.trim();
-        const userType = document.getElementById("searchType").value;
-        if (username) params.append("username", username);
-        if (userType) params.append("userType", userType);
-        const qs = params.toString();
-        fetchFile(`/user/export${qs ? "?" + qs : ""}`, "用户数据.xlsx");
-    }
-
-    // 下载导入模板（只有表头）
-    function downloadTemplate() {
-        fetchFile("/user/import-template", "用户导入模板.xlsx");
-    }
-
-    // 上传导入：选中文件后自动触发
-    function doImport() {
-        const input = document.getElementById("importFile");
-        const file = input.files[0];
-        if (!file) return;
-
-        const token = localStorage.getItem("token");
-        if (!token) {
-            location.href = "/login.html";
-            return;
-        }
-
-        // FormData 字段名必须是 file，和后端 @RequestParam("file") 对应
-        const fd = new FormData();
-        fd.append("file", file);
-
-        fetch("/user/import", {
-            method: "POST",
-            headers: { "Authorization": token }, // 千万别手动设 Content-Type，浏览器要自己加 boundary
-            body: fd
-        })
-            .then(res => res.json())
-            .then(res => {
-                if (res.code === 401) {
-                    localStorage.removeItem("token");
-                    location.href = "/login.html";
-                    return;
-                }
-                if (res.code !== 200) {
-                    alert(res.msg || "导入失败");
-                    return;
-                }
-                const d = res.data;
-                let msg = `总行数：${d["总行数"]}\n成功：${d["成功条数"]}\n失败：${d["失败条数"]}`;
-                const errs = d["错误明细"];
-                if (errs && errs.length) {
-                    msg += "\n\n失败明细（最多显示 10 条）：\n" + errs.slice(0, 10).join("\n");
-                    if (errs.length > 10) msg += `\n……还有 ${errs.length - 10} 条`;
-                }
-                alert(msg);
-                loadList(); // 导入成功后刷新列表
-            })
-            .catch(err => {
-                console.error(err);
-                alert("导入失败：网络异常");
-            })
-            .finally(() => {
-                input.value = ""; // 清空，否则选同一个文件不会再触发 onchange
-            });
-    }
-
-    //页面初始化加载
-    loadList();
-</script>
 </body>
 </html>

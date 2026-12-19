@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>登录 · Lark 工单管理系统</title>
+  <link rel="icon" href="/logo-128.png" type="image/png" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+</head>
+<body class="login-body">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <img class="logo-mark" src="/logo-128.png" alt="Lark" width="22" height="22" />
+      <span>Lark 工单管理系统</span>
+    </div>
+
+    <div class="login-card">
+      <h1>登录</h1>
+      <p class="login-desc">使用账号密码登录控制台</p>
+
+      <div class="form-alert" id="alert"></div>
+
+      <label class="row-label" for="username">用户名</label>
+      <input id="username" class="input-lg" placeholder="请输入用户名" autocomplete="username" />
+
+      <label class="row-label" for="password">密码</label>
+      <input id="password" type="password" class="input-lg" placeholder="请输入密码" autocomplete="current-password" />
+
+      <button id="loginBtn" class="btn-lg">登录</button>
+    </div>
+
+    <div class="login-foot">Spring Boot 3 · JWT · PostgreSQL</div>
+  </div>
+
+  <script type="module" src="/src/pages/login.ts"></script>
+</body>
+</html>

@@ -1,47 +1,38 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <title>登录</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>登录 · Lark 工单管理系统</title>
+  <link rel="icon" href="/logo-128.png" type="image/png" />
+  <script type="module" crossorigin src="/assets/login-BwxMXslm.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/ui-B1C2qXlb.js">
+  <link rel="stylesheet" crossorigin href="/assets/ui-8t00w5O4.css">
 </head>
-<body class="bg-gray-100 h-screen flex items-center justify-center">
-<div class="bg-white p-8 rounded-lg shadow w-80">
-    <h2 class="text-xl font-bold mb-6 text-center">登录</h2>
-    <div class="mb-4">
-        <label class="block mb-1">用户名</label>
-        <input id="username" class="border w-full px-3 py-2 rounded">
+<body class="login-body">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <img class="logo-mark" src="/logo-128.png" alt="Lark" width="22" height="22" />
+      <span>Lark 工单管理系统</span>
     </div>
-    <div class="mb-6">
-        <label class="block mb-1">密码</label>
-        <input id="password" type="password" class="border w-full px-3 py-2 rounded">
-    </div>
-    <button onclick="login()" class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600">登录</button>
-</div>
 
-<script>
-    function login() {
-        const username = document.getElementById("username").value.trim();
-        const password = document.getElementById("password").value.trim();
-        if (!username || !password) {
-            alert("账号密码不能为空");
-            return;
-        }
-        fetch("/user/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, password })
-        })
-            .then(res => res.json())
-            .then(res => {
-                if (res.code === 200) {
-                    localStorage.setItem("token", res.data);
-                    location.href = "/user.html";
-                } else {
-                    alert(res.msg);
-                }
-            })
-    }
-</script>
+    <div class="login-card">
+      <h1>登录</h1>
+      <p class="login-desc">使用账号密码登录控制台</p>
+
+      <div class="form-alert" id="alert"></div>
+
+      <label class="row-label" for="username">用户名</label>
+      <input id="username" class="input-lg" placeholder="请输入用户名" autocomplete="username" />
+
+      <label class="row-label" for="password">密码</label>
+      <input id="password" type="password" class="input-lg" placeholder="请输入密码" autocomplete="current-password" />
+
+      <button id="loginBtn" class="btn-lg">登录</button>
+    </div>
+
+    <div class="login-foot">Spring Boot 3 · JWT · PostgreSQL</div>
+  </div>
+
 </body>
 </html>
