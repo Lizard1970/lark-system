@@ -1,8 +1,8 @@
-package com.example.demo.dto;
+package com.example.lark.dto;
 
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.write.style.ColumnWidth;
-import com.example.demo.entity.User;
+import com.example.lark.entity.User;
 import lombok.Data;
 
 import java.time.LocalDateTime;

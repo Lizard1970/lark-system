@@ -1,14 +1,14 @@
-package com.example.demo.service.impl;
+package com.example.lark.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.example.demo.dto.LoginDTO;
-import com.example.demo.entity.User;
-import com.example.demo.mapper.UserMapper;
-import com.example.demo.service.UserService;
-import com.example.demo.vo.UserVO;
+import com.example.lark.dto.LoginDTO;
+import com.example.lark.entity.User;
+import com.example.lark.mapper.UserMapper;
+import com.example.lark.service.UserService;
+import com.example.lark.vo.UserVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;

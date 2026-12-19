@@ -5,9 +5,9 @@ apiVersion: v1
 kind: ResourceQuota
 metadata:
   # ResourceQuota资源名称，ns内唯一
-  name: demo-quota
+  name: lark-quota
   # 配额生效的命名空间，和业务资源保持一致
-  namespace: demo-ns
+  namespace: lark-ns
 spec:
   # hard：硬性上限，资源达到该阈值后，拒绝新Pod创建
   hard:

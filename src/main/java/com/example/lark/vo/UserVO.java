@@ -1,4 +1,4 @@
-package com.example.demo.vo;
+package com.example.lark.vo;
 
 import lombok.Data;
 import java.time.LocalDateTime;

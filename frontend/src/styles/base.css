@@ -111,13 +111,6 @@ svg {
   line-height: 1.2;
 }
 
-.brand-sub {
-  margin-top: 1px;
-  font-size: 11px;
-  color: var(--text-3);
-  line-height: 1.2;
-}
-
 .menu-search {
   padding: 10px 12px;
   flex: none;

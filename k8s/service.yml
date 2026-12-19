@@ -7,7 +7,7 @@ metadata:
   #service资源名字，同命名空间内唯一，也是集群内部DNS域名，如 svc-lark:8080
   name: svc-lark
   #所属命名空间，必须和后端pod再通一个ns才能用段名字互相访问
-  namespace: demo-ns
+  namespace: lark-ns
 #期望状态，定义流量如何转发到后端pod
 spec:
   #服务类型，NodePort：在每个node节点开一个端口，集群外部可通过node节点IP:nodePort 访问
@@ -15,7 +15,7 @@ spec:
   #标签选择器，svc用来动态匹配后端的pod
   selector:
     #标签键值，必须和deployment里pod的模板名字一致
-    app: demo-label
+    app: lark-label
   #端口映射列表
   ports:
       #service监听端口，service流量入口

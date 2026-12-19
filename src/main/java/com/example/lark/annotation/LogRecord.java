@@ -1,4 +1,4 @@
-package com.example.demo.annotation;
+package com.example.lark.annotation;
 
 import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)

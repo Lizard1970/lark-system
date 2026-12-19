@@ -10,10 +10,10 @@
     </parent>
 
     <groupId>org.example</groupId>
-    <artifactId>demo</artifactId>
+    <artifactId>lark</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>demo</name>
-    <description>demo</description>
+    <name>lark</name>
+    <description>lark</description>
     <url/>
     <licenses>
         <license/>

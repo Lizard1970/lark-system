@@ -1,6 +1,6 @@
-package com.example.demo.mapper;
+package com.example.lark.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.example.demo.entity.User;
+import com.example.lark.entity.User;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper

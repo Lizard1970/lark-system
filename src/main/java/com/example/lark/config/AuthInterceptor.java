@@ -1,6 +1,6 @@
-package com.example.demo.config;
+package com.example.lark.config;
 
-import com.example.demo.util.JwtUtil;
+import com.example.lark.util.JwtUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;

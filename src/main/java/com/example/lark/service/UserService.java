@@ -1,11 +1,11 @@
-package com.example.demo.service;
+package com.example.lark.service;
 
-import com.example.demo.dto.LoginDTO;
-import com.example.demo.entity.User;
+import com.example.lark.dto.LoginDTO;
+import com.example.lark.entity.User;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.example.demo.vo.UserVO;
+import com.example.lark.vo.UserVO;
 
 
 public interface UserService extends IService<User> {

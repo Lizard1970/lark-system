@@ -1,4 +1,4 @@
-package com.example.demo.util;
+package com.example.lark.util;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;

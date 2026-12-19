@@ -5,9 +5,9 @@ kind: Deployment
 #元数据:资源标识信息
 metadata:
   #deployment资源名字，pod名字：deployment资源名字-随机串
-  name: deployment-name
+  name: lark-tms
   #所属命名空间，资源隔离
-  namespace: demo-ns
+  namespace: lark-ns
 #期望值
 spec:
   #期望运行pod副本数量
@@ -17,22 +17,22 @@ spec:
     #标签匹配规则，必须和pod模板里的labels完全一致(apps/v1强制)
     matchLabels:
       #标签key:value，用来绑定控制器和pod
-      app: demo-label
+      app: lark-label
   #pod模板:创建新pod的模板
   template:
     #pod的元数据
     metadata:
       #pod打上的标签，给selector匹配、service筛选用
       labels:
-        app: demo-label
+        app: lark-label
     #pod的期望值运行规格
     spec:
       #容器列表，一个pod内可以有多个容器
       containers:
           #容器名字，在当前pod内唯一
-        - name: contain-name
+        - name: lark-tms
           #镜像地址：私有harbor仓库地址/项目/镜像、版本号
-          image: 192.168.139.30:5000/demo/test:v1
+          image: 192.168.139.30:5000/lark/test:v1
           #容器监听端口，声明容器内部兼容端口，进文档标记，不做端口防火墙限制
           ports:
           #容器内部端口
@@ -41,10 +41,10 @@ spec:
           envFrom:
             #从configMap读取全部配置，非敏感配置
           - configMapRef:
-              name: demo-config
+              name: lark-config
             #从secret读取全部配置，敏感配置
           - secretRef:
-              name: demo-secret
+              name: lark-secret
           #容器资源配额
           resources:
             #调度请求：节点至少要满足该资源才能调度Pod

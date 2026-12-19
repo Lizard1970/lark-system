@@ -1,4 +1,4 @@
-package com.example.demo.dto;
+package com.example.lark.dto;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 

@@ -5,9 +5,9 @@ kind: Ingress
 #元数据：资源标识信息
 metadata:
   #ingress资源信息，同一ns下唯一
-  name: ingress-demo
+  name: ingress-lark
   #所属ns,要与后端service一致
-  namespace: demo-ns
+  namespace: lark-ns
 #期望状态，定义路由转发规则
 spec:
   #执行ingress控制器类型，这里使用nginx-ingress控制器

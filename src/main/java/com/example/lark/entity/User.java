@@ -1,4 +1,4 @@
-package com.example.demo.entity;
+package com.example.lark.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.annotation.FieldFill;

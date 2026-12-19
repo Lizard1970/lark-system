@@ -3,11 +3,11 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   #configMap资源名称，deployment里的envFrom引用这个名字
-  name: demo-config
+  name: lark-config
   #和deployment要保持在同一个明明空间
-  namespace: demo-ns
+  namespace: lark-ns
 #data键值对，key就是环境变量，springBoot直接${key}读取
 data:
-  DB_URL: jdbc:postgresql://192.168.130.2:5432/demo?useUnicode=true&characterEncoding=utf8
+  DB_URL: jdbc:postgresql://192.168.130.2:5432/lark?useUnicode=true&characterEncoding=utf8
   DB_USERNAME: postgres
   TOKEN_EXPRE_TIME: "72"

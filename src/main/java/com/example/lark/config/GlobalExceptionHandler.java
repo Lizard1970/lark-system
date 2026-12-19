@@ -1,5 +1,5 @@
-package com.example.demo.config;
-import com.example.demo.entity.Result;
+package com.example.lark.config;
+import com.example.lark.entity.Result;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;

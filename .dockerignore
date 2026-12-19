@@ -5,3 +5,11 @@
 src
 mvnw
 mvnw.cmd
+frontend/
+k8s/
+Jenkinsfile
+Dockerfile
+.dockerignore
+target/classes
+target/test-classes
+target/surefire-reports

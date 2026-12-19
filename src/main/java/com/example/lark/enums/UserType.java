@@ -1,4 +1,4 @@
-package com.example.demo.enums;
+package com.example.lark.enums;
 
 public enum UserType {
     NORMAL(0, "管理员"),

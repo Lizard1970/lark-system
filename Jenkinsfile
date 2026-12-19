@@ -2,7 +2,7 @@ pipeline {
     agent any
     environment {
         HARBOR_ADDR = "192.168.139.30:5000"
-        IMAGE_REPO = "${HARBOR_ADDR}/demo/test"
+        IMAGE_REPO = "${HARBOR_ADDR}/lark/test"
         TAG = "v${BUILD_NUMBER}"
         FULL_IMAGE = "${IMAGE_REPO}:${TAG}"
         // 宿主机harbor-nfs
@@ -13,7 +13,7 @@ pipeline {
         stage('同步代码到harbor-nfs') {
             steps {
                 sh '''
-                    tar -czf - --exclude=.git -C . . | ssh root@192.168.139.30 "rm -rf /root/demo && mkdir -p /root/demo && tar -xzf - -C /root/demo"
+                    tar -czf - --exclude=.git -C . . | ssh root@192.168.139.30 "rm -rf /root/lark && mkdir -p /root/lark && tar -xzf - -C /root/lark"
                 '''
             }
         }
@@ -21,7 +21,7 @@ pipeline {
             steps {
                 sh """
                     ssh root@${DOCKER_HOST} "
-                        cd /root/demo &&
+                        cd /root/lark &&
                         JAVA_HOME=/opt/java/openjdk /opt/apache-maven-3.9.16/bin/mvn clean package -DskipTests
                     "
                 """
@@ -31,7 +31,7 @@ pipeline {
             steps {
                 sh """
                     ssh root@${DOCKER_HOST} "
-                        cd /root/demo &&
+                        cd /root/lark &&
                         docker login ${HARBOR_ADDR} -u admin -p Harbor@12345 &&
                         docker build -t ${FULL_IMAGE} . &&
                         docker push ${FULL_IMAGE}
@@ -43,17 +43,17 @@ pipeline {
             steps {
                 sh """
                     # 先把仓库里的deployment.yaml传到master
-                    ssh root@192.168.139.20 "mkdir -p /root/demo"
-                    scp k8s/deployment.yml root@192.168.139.20:/root/demo/
-                    scp k8s/service.yml root@192.168.139.20:/root/demo/
-                    scp k8s/ingress.yml root@192.168.139.20:/root/demo/
-                    scp k8s/configmap.yml root@192.168.139.20:/root/demo/
-                    scp k8s/secret.yml root@192.168.139.20:/root/demo/
+                    ssh root@192.168.139.20 "mkdir -p /root/lark"
+                    scp k8s/deployment.yml root@192.168.139.20:/root/lark/
+                    scp k8s/service.yml root@192.168.139.20:/root/lark/
+                    scp k8s/ingress.yml root@192.168.139.20:/root/lark/
+                    scp k8s/configmap.yml root@192.168.139.20:/root/lark/
+                    scp k8s/secret.yml root@192.168.139.20:/root/lark/
 
 
                     #替换镜像tag并部署
                     ssh root@192.168.139.20 "
-                        cd /root/demo &&
+                        cd /root/lark &&
                         sed -i 's#image:.*#image: ${FULL_IMAGE}#' deployment.yml &&
                         kubectl apply -f deployment.yml
                         kubectl apply -f service.yml
@@ -75,7 +75,7 @@ pipeline {
                 -d '{
                     "msgtype": "markdown",
                     "markdown": {
-                        "content": "✅ demo应用发布成功\n> 构建号：${BUILD_NUMBER}\n> 镜像地址：${FULL_IMAGE}\n> 任务地址：${BUILD_URL}"
+                        "content": "✅ lark应用发布成功\n> 构建号：${BUILD_NUMBER}\n> 镜像地址：${FULL_IMAGE}\n> 任务地址：${BUILD_URL}"
                     }
                 }'
             """
@@ -88,7 +88,7 @@ pipeline {
                 -d '{
                     "msgtype": "markdown",
                     "markdown": {
-                        "content": "❌ demo应用发布失败\n> 构建号：${BUILD_NUMBER}\n> 镜像地址：${FULL_IMAGE}\n> 任务地址：${BUILD_URL}"
+                        "content": "❌ lark应用发布失败\n> 构建号：${BUILD_NUMBER}\n> 镜像地址：${FULL_IMAGE}\n> 任务地址：${BUILD_URL}"
                     }
                 }'
             """

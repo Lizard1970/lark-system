@@ -1,15 +1,15 @@
 spring:
   application:
-    name: demo
+    name: lark
   servlet:
     multipart:
       max-file-size: 10MB      # 单个上传文件大小上限（Excel 导入用）
       max-request-size: 10MB   # 单次请求总大小上限
   datasource:
     driver-class-name: org.postgresql.Driver
-    # 本地开发默认连本机 PostgreSQL（192.168.130.2:5432，库名 demo）
+    # 本地开发默认连本机 PostgreSQL（192.168.130.2:5432，库名 lark）
     # 冒号后是默认值：本地不设环境变量也能跑；k8s 里仍由 Secret 注入的 DB_URL 覆盖
-    url: "${DB_URL:jdbc:postgresql://192.168.130.2:5432/demo?useUnicode=true&characterEncoding=utf8}"
+    url: "${DB_URL:jdbc:postgresql://192.168.130.2:5432/lark?useUnicode=true&characterEncoding=utf8}"
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:123456}
 mybatis-plus:

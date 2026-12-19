@@ -1,4 +1,4 @@
-package com.example.demo.entity;
+package com.example.lark.entity;
 
 public class Result<T> {
     private Integer code;
