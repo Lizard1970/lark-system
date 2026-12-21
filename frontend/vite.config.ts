@@ -5,8 +5,9 @@ import { fileURLToPath, URL } from 'node:url'
  * 构建产物直接落到 Spring Boot 的 static 目录，
  * 这样镜像里只有一份 jar，K8s / Jenkins 都不用改。
  *
- * emptyOutDir 必须为 false：static 里还有用户自己的 login.html / ink.css，
- * 默认 true 会把整个目录清空。
+ * emptyOutDir 必须为 false：static 里还有手工放置的静态文件
+ * （logo-128.png / logo-512.png 之外的其它资源），默认 true 会把整个目录清空。
+ * 清理由 clean.mjs 负责，只删 assets 子目录。
  */
 export default defineConfig({
   base: '/',
