@@ -1070,3 +1070,236 @@ input[type="checkbox"] {
     padding: 10px 12px 12px;
   }
 }
+
+/* ============================================================
+   工单处理工作台
+   ============================================================ */
+
+/* 分段页签 */
+.tk-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tk-tab {
+  position: relative;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.tk-tab:hover {
+  color: var(--text);
+}
+
+.tk-tab.active {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.tk-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brand);
+  border-radius: 1px;
+}
+
+.tk-tip {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.tk-no {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.tk-title {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.tk-muted {
+  color: var(--text-4);
+}
+
+/* 状态徽标：沿用 .badge，只换圆点颜色 */
+.badge.st-pending .dot {
+  background: var(--brand);
+}
+
+.badge.st-processing .dot {
+  background: #165dff;
+}
+
+.badge.st-closed .dot {
+  background: var(--success);
+}
+
+/* 优先级徽标 */
+.badge.pr-urgent {
+  color: var(--danger);
+}
+.badge.pr-urgent .dot {
+  background: var(--danger);
+}
+
+.badge.pr-high {
+  color: var(--warning);
+}
+.badge.pr-high .dot {
+  background: var(--warning);
+}
+
+.badge.pr-normal .dot {
+  background: var(--text-4);
+}
+
+.badge.pr-low .dot {
+  background: var(--text-4);
+  opacity: 0.6;
+}
+
+/* 多行输入框 */
+.textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--text);
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.15s;
+}
+
+.textarea:focus {
+  border-color: var(--text-4);
+}
+
+.dialog-lg {
+  width: 640px;
+}
+
+.tk-dialog-no {
+  margin-bottom: 12px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* 详情描述列表 */
+.tk-desc {
+  display: grid;
+  grid-template-columns: 88px 1fr 88px 1fr;
+  gap: 10px 12px;
+  margin: 0 0 14px;
+  font-size: 12.5px;
+}
+
+.tk-desc dt {
+  color: var(--text-3);
+}
+
+.tk-desc dd {
+  margin: 0;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.tk-desc .full {
+  grid-column: 1 / -1;
+}
+
+.tk-desc .full dd {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg-3);
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+/* 流转时间线 */
+.tk-flow-title {
+  margin: 4px 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.tk-flow {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--line);
+}
+
+.tk-flow li {
+  position: relative;
+  padding: 0 0 14px 14px;
+}
+
+.tk-flow li:last-child {
+  padding-bottom: 0;
+}
+
+.tk-flow li::before {
+  content: "";
+  position: absolute;
+  left: -4.5px;
+  top: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--brand);
+}
+
+.tk-flow .flow-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.tk-flow .flow-action {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tk-flow .flow-operator {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.tk-flow .flow-time {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.tk-flow .flow-remark {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: pre-wrap;
+  word-break: break-all;
+}

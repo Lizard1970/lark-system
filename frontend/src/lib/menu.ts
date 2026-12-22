@@ -66,7 +66,7 @@ export const MENUS: MenuGroup[] = [
     icon: ICONS.doc,
     children: [
       { id: 'ticket-list', title: '工单列表', page: 'ticket' },
-      { id: 'ticket-todo', title: '待办工单' },
+      { id: 'ticket-todo', title: '待办工单', page: 'ticket' },
       { id: 'ticket-type', title: '工单分类' },
     ],
   },

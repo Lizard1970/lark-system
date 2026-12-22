@@ -215,8 +215,15 @@ function activatePage(id: PageId, menuId?: string): void {
 
   if (id === 'user') void loadList()
 
+  topSearch.placeholder = id === 'ticket' ? '搜索标题 / 工单号' : '搜索用户名'
+
   refreshMenuActive()
   content.scrollTop = 0
+
+  // 工单面板由 ticket.ts 自己监听激活事件并加载，避免 user.ts 越写越胖
+  window.dispatchEvent(
+    new CustomEvent('lark:page-activate', { detail: { id, menuId: menuId ?? null } }),
+  )
 }
 
 function closeTab(id: PageId): void {
@@ -664,6 +671,15 @@ searchName.addEventListener('keydown', (e) => {
 
 topSearch.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return
+
+  // 工单页的全局搜索交给 ticket.ts 处理
+  if (activePage === 'ticket') {
+    window.dispatchEvent(
+      new CustomEvent('lark:ticket-search', { detail: topSearch.value.trim() }),
+    )
+    return
+  }
+
   searchName.value = topSearch.value.trim()
   pageNum = 1
   void loadList()

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Lark 工单管理系统</title>
   <link rel="icon" href="/logo-128.png" type="image/png" />
-  <script type="module" crossorigin src="/assets/user-CEhZkmh_.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/ui-C7KNasBo.js">
-  <link rel="stylesheet" crossorigin href="/assets/ui-BvXEM7iI.css">
+  <script type="module" crossorigin src="/assets/user-DSiZD99I.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/ui-Cfp1Eo8M.js">
+  <link rel="stylesheet" crossorigin href="/assets/ui-TUxL_bVW.css">
 </head>
 <body>
 <div class="layout">
@@ -117,11 +117,69 @@
         </div>
       </section>
 
-      <!-- ---------- 工单列表（占位） ---------- -->
+      <!-- ---------- 工单处理 ---------- -->
       <section class="content-inner" id="panel-ticket" hidden>
-        <div class="placeholder-panel">
-          <strong>工单列表开发中</strong>
-          <span>表结构和接口还没建，先把骨架占住</span>
+        <!-- 分段页签：待接单 / 处理中 / 已关闭 -->
+        <div class="tk-tabs" id="tkTabs">
+          <button class="tk-tab active" data-tab="pool">待接单</button>
+          <button class="tk-tab" data-tab="active">处理中</button>
+          <button class="tk-tab" data-tab="done">已关闭</button>
+        </div>
+
+        <div class="filter-panel">
+          <div class="filter-item">
+            <label for="tkKeyword">关键词</label>
+            <input id="tkKeyword" class="input" placeholder="标题 / 工单号" />
+          </div>
+          <div class="filter-item">
+            <label for="tkType">工单类型</label>
+            <select id="tkType" class="select">
+              <option value="">全部类型</option>
+              <option value="IT">IT 运维</option>
+              <option value="ACCOUNT">账号权限</option>
+              <option value="HR">人事行政</option>
+              <option value="FINANCE">财务报销</option>
+              <option value="OFFICE">办公环境</option>
+              <option value="OTHER">其他</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="tkPageSize">每页条数</label>
+            <select id="tkPageSize" class="select">
+              <option value="10" selected>10 条/页</option>
+              <option value="20">20 条/页</option>
+              <option value="50">50 条/页</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn btn-primary" id="tkQueryBtn">搜索</button>
+          <button class="btn btn-secondary" id="tkResetBtn">重置</button>
+          <span class="toolbar-sep"></span>
+          <span class="tk-tip" id="tkTip"></span>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 170px">工单号</th>
+                  <th>标题</th>
+                  <th style="width: 100px">类型</th>
+                  <th style="width: 80px">优先级</th>
+                  <th style="width: 90px">状态</th>
+                  <th style="width: 100px">提交人</th>
+                  <th style="width: 100px">处理人</th>
+                  <th style="width: 150px">提交时间</th>
+                  <th class="right" style="width: 200px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="tkTbody"></tbody>
+            </table>
+          </div>
+          <div class="pager" id="tkPager"></div>
         </div>
       </section>
     </div>
@@ -177,6 +235,70 @@
     <div class="dialog-body" id="resultBody"></div>
     <div class="dialog-foot">
       <button class="btn btn-primary" id="resultOk">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 工单转派弹窗 ==================== -->
+<div class="mask" id="tkTransferMask">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3>转派工单</h3>
+      <button class="close-btn" id="tkTransferClose">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="tk-dialog-no" id="tkTransferNo"></div>
+      <div class="field">
+        <label for="tkTransferHandler">转派给</label>
+        <select id="tkTransferHandler" class="select">
+          <option value="">请选择处理人</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tkTransferRemark">转派说明</label>
+        <textarea id="tkTransferRemark" class="textarea" rows="3" maxlength="200"
+          placeholder="例如：需要 DBA 协助排查慢 SQL（选填）"></textarea>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-secondary" id="tkTransferCancel">取消</button>
+      <button class="btn btn-primary" id="tkTransferSubmit">确认转派</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 关闭工单弹窗 ==================== -->
+<div class="mask" id="tkCloseMask">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3>关闭工单</h3>
+      <button class="close-btn" id="tkCloseClose">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="tk-dialog-no" id="tkCloseNo"></div>
+      <div class="field">
+        <label for="tkCloseRemark">处理结果 / 关闭说明 <span class="hint">必填</span></label>
+        <textarea id="tkCloseRemark" class="textarea" rows="4" maxlength="500"
+          placeholder="例如：已远程修复，并与提交人确认恢复正常"></textarea>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-secondary" id="tkCloseCancel">取消</button>
+      <button class="btn btn-primary" id="tkCloseSubmit">确认关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 工单详情弹窗 ==================== -->
+<div class="mask" id="tkDetailMask">
+  <div class="dialog dialog-lg">
+    <div class="dialog-head">
+      <h3 id="tkDetailTitle">工单详情</h3>
+      <button class="close-btn" id="tkDetailClose">✕</button>
+    </div>
+    <div class="dialog-body" id="tkDetailBody"></div>
+    <div class="dialog-foot">
+      <button class="btn btn-primary" id="tkDetailOk">关闭</button>
     </div>
   </div>
 </div>

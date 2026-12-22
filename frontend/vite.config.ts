@@ -14,8 +14,12 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // 本地开发时把接口转发到 8080 的后端
-      '/user': 'http://localhost:8080',
+      // 注意：key 用 ^ 开头会被 Vite 当成正则。
+      // 不能写 '/user'，否则连 /user.html 这个页面请求也会被转发到后端，
+      // 结果拿到的是 static 目录里旧的构建版 HTML（样式和脚本全 404）。
+      '^/user/': 'http://localhost:8080',
+      // 工单处理模块（/ticket/pool/page、/ticket/mine/page、/ticket/{id}/claim 等）
+      '^/ticket/': 'http://localhost:8080',
     },
   },
   build: {
