@@ -34,8 +34,8 @@ export interface ImportResult {
 
 /* ============================ 工单模块 ============================ */
 
-/** 工单状态：待处理 / 处理中 / 已关闭（处理完直接关闭，不设"待确认"） */
-export type TicketStatus = 'PENDING' | 'PROCESSING' | 'CLOSED'
+/** 工单状态：待处理 / 处理中 / 已关闭 / 已撤回（撤回只保留审计痕迹，不再出现在工单池） */
+export type TicketStatus = 'PENDING' | 'PROCESSING' | 'CLOSED' | 'CANCELED'
 
 /** 优先级 */
 export type TicketPriority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT'
@@ -73,9 +73,50 @@ export interface TicketFlow {
   createTime: string | null
 }
 
-/** 工单详情：主表字段 + 流转时间线 */
+/** 工单评论 t_ticket_comment：人说的话，和系统流转分开 */
+export interface TicketComment {
+  id: number
+  ticketId: number
+  content: string
+  authorId: number | null
+  authorName: string | null
+  createTime: string | null
+}
+
+/** 字典项：value 存库、label 展示、tone 是徽标 class（st-pending / pr-high …） */
+export interface DictItem {
+  value: string
+  label: string
+  tone: string
+}
+
+/** /ticket/dict 返回的三组字典 */
+export interface TicketDictMap {
+  type: DictItem[]
+  priority: DictItem[]
+  status: DictItem[]
+}
+
+/** /ticket/stats/summary 返回的概览数字 */
+export interface TicketStats {
+  pending: number
+  processing: number
+  closed: number
+  todayCreated: number
+  mineProcessing: number
+  mineOpen: number
+  openByType: Record<string, number>
+}
+
+/** 工单详情：主表字段 + 流转时间线 + 评论 + 后端下发的操作权限 */
 export interface TicketDetail extends TicketRow {
   flows: TicketFlow[]
+  comments: TicketComment[]
+  canClaim: boolean
+  canTransfer: boolean
+  canClose: boolean
+  canCancel: boolean
+  canComment: boolean
 }
 
 /** 可转派的处理人（复用 t_user，只取这两个字段） */
